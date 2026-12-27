@@ -87,6 +87,13 @@ async function fetchMarket() {
   return { closes, prices };
 }
 
+/** True during the venue's daily rollover pause, 16:55-17:15 New York. */
+export function inRolloverPause(now = new Date()) {
+  const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const mins = ny.getHours() * 60 + ny.getMinutes();
+  return mins >= 16 * 60 + 55 && mins < 17 * 60 + 15;
+}
+
 /** Forex trading-day key: the New York date whose 17:00 ends the split. */
 export function tradingDayKey(now = new Date()) {
   const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
@@ -141,6 +148,10 @@ async function step(state, cfg) {
       `swap $${Number(account.fx_swap_total ?? 0).toFixed(2)} positions ${positions.size}`,
   );
   if (Date.now() > ORDER_CUTOFF) return;
+  if (inRolloverPause()) {
+    console.log(`[${new Date().toISOString()}] rollover pause 16:55-17:15 NY, no orders`);
+    return;
+  }
 
   const { prices } = await fetchMarket();
   for (const pair of PAIRS) {

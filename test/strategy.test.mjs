@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { PAIRS, targetWeights, unitValueUsd, mppmGamma10, logRet, dailyVol } from '../node/strategy.mjs';
 import { computeBindNonce, toLowerBase32 } from '../node/bind.mjs';
-import { tradingDayKey } from '../node/bot.mjs';
+import { tradingDayKey, inRolloverPause } from '../node/bot.mjs';
 
 // Synthetic closes: EURUSD fell 3 days (reversal long), GBPUSD rose (short).
 const closes = {};
@@ -50,4 +50,6 @@ assert.equal(tradingDayKey(new Date('2026-12-28T22:01:00Z')), '2026-12-29');
 
 assert.ok(logRet([1, 1.01], 1) > 0);
 assert.ok(dailyVol(Array.from({ length: 30 }, () => 1)) === 0);
+assert.equal(inRolloverPause(new Date('2026-12-28T22:00:00Z')), true); // 17:00 NY
+assert.equal(inRolloverPause(new Date('2026-12-28T23:00:00Z')), false);
 console.log('all strategy tests passed');
