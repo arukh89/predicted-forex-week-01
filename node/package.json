@@ -1,0 +1,6 @@
+{
+  "name": "predicted-forex-week-01-bot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" }
+}
